@@ -1,18 +1,66 @@
-Welcome to the riscv-from-scratch wiki!
+# RISC-V From Scratch
 
-***
-- 1:  [Overview](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/00-overview.md)
-- 2:  [Environment Setup](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/01-environment-setup.md)
-- 3:  [Verilog crash course](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/02-verilog-crash-course.md)
-- 4:  [ALU](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/03-alu.md)
-- 5:  [Register file](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/04-register-file.md)
-- 6:  [Memories](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/05-memories.md)
-- 7:  [Immediate and Control](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/06-immediate-and-control.md)
-- 8:  [Datapath](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/07-datapath.md)
-- 9:  [Program and Run](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/08-program-and-run.md)
-- 10:  [Debugging in gtkwave](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/09-debugging-in-gtkwave.md)
-- 11:  [Running C](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/10-running-c.md)
-- 12:  [Peripherals](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/11-peripherals.md)
-- 13:  [Initialized Data](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/12-initialized-data.md)
-- 14:  [Printf without libc](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/13-printf-without-libc.md)
-- 15:  [FPGA Zynq](https://github.com/Phoenix-flame/riscv-from-scratch/blob/master/docs/14-fpga-zynq.md)
+Build a working **RV32I RISC-V processor and small SoC in Verilog**, step by step.
+
+This wiki documents the full journey from simple digital blocks to a complete single-cycle CPU that can run real RISC-V machine code, execute small assembly/C programs, expose memory-mapped peripherals, and finally target an FPGA board.
+
+The goal is not only to make the CPU work, but to understand **why every wire exists**.
+
+---
+
+## What this project builds
+
+By the end of the tutorial, you will have a small but real RISC-V system with:
+
+- A single-cycle **RV32I CPU**
+- 32 general-purpose registers
+- Instruction and data memory
+- Immediate generator and control unit
+- ALU, branches, jumps, loads, and stores
+- Self-checking Verilog testbenches
+- Waveform debugging with GTKWave
+- Assembly programs running on the CPU
+- Basic C support without a full operating system
+- Memory-mapped peripherals such as UART and timer
+- Initialized `.data` support for strings and arrays
+- A tiny freestanding `printf`/`snprintf`
+- FPGA-oriented top module for Zynq
+
+---
+
+## Who this is for
+
+This wiki is useful if you want to:
+
+- Learn how a CPU works internally
+- Understand RISC-V beyond assembly syntax
+- Practice Verilog with a real hardware project
+- Build a CPU from small tested modules
+- Run bare-metal assembly or C on your own processor
+- Move from simulation toward FPGA hardware
+
+You do not need to be a CPU expert. The project starts from the basic building blocks and grows gradually.
+
+---
+
+## Architecture at a glance
+
+The CPU follows a simple **single-cycle** design.
+
+Every instruction does the full fetch → decode → execute → memory → write-back flow in one clock cycle. This is not the fastest architecture, but it is one of the clearest ways to understand how an instruction becomes hardware behavior.
+
+Main blocks:
+
+```text
+PC
+ │
+ ▼
+Instruction Memory
+ │
+ ▼
+Control Unit ───► Immediate Generator
+ │
+ ▼
+Register File ──► ALU ──► Data Memory
+      ▲                    │
+      └──── Write Back ◄───┘
